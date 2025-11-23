@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="jumbotron text-center mb-5">
+    <h1 class="display-4">Rent Anything, Anywhere</h1>
+    <p class="lead">The most trusted peer-to-peer rental marketplace in Pakistan.</p>
+    <a class="btn btn-primary btn-lg" href="#" role="button">Start Searching</a>
+</div>
+
+<div class="row">
+    {% for listing in listings %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            {% if listing.images %}
+            <img src="{{ listing.images[0].url }}" class="card-img-top" alt="{{ listing.title }}">
+            {% else %}
+            <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="No Image">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ listing.title }}</h5>
+                <p class="card-text">{{ listing.description[:100] }}...</p>
+                <p class="card-text"><strong>PKR {{ listing.price_per_day }} / day</strong></p>
+                <a href="#" class="btn btn-outline-primary">View Details</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center">
+        <p>No listings found. Be the first to list something!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

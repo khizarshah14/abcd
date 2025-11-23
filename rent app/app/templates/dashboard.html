@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Dashboard</h2>
+
+<ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="listings-tab" data-bs-toggle="tab" data-bs-target="#listings" type="button"
+            role="tab">My Listings</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="bookings-tab" data-bs-toggle="tab" data-bs-target="#bookings" type="button"
+            role="tab">My Bookings</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="requests-tab" data-bs-toggle="tab" data-bs-target="#requests" type="button"
+            role="tab">Incoming Requests</button>
+    </li>
+</ul>
+
+<div class="tab-content" id="myTabContent">
+    <div class="tab-pane fade show active" id="listings" role="tabpanel">
+        <div class="row">
+            {% for listing in my_listings %}
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ listing.title }}</h5>
+                        <p class="card-text">PKR {{ listing.price_per_day }}/day</p>
+                        <form action="{{ url_for('listings.delete_listing', id=listing.id) }}" method="POST"
+                            onsubmit="return confirm('Are you sure?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p>You haven't listed anything yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="bookings" role="tabpanel">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Dates</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in my_bookings %}
+                <tr>
+                    <td>{{ booking.listing.title }}</td>
+                    <td>{{ booking.start_date }} to {{ booking.end_date }}</td>
+                    <td>PKR {{ booking.total_price }}</td>
+                    <td><span class="badge bg-{{ 'success' if booking.status == 'accepted' else 'warning' }}">{{
+                            booking.status }}</span></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No bookings yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="tab-pane fade" id="requests" role="tabpanel">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Renter</th>
+                    <th>Dates</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in incoming_bookings %}
+                <tr>
+                    <td>{{ booking.listing.title }}</td>
+                    <td>{{ booking.renter.full_name }}</td>
+                    <td>{{ booking.start_date }} to {{ booking.end_date }}</td>
+                    <td>PKR {{ booking.total_price }}</td>
+                    <td>
+                        {% if booking.status == 'pending' %}
+                        <button class="btn btn-success btn-sm">Accept</button>
+                        <button class="btn btn-danger btn-sm">Reject</button>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ booking.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No incoming requests.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
